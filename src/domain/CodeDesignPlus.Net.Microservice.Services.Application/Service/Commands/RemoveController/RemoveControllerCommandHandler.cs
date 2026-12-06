@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Commands.RemoveController;
 
-public class RemoveControllerCommandHandler(IServiceRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<RemoveControllerCommand>
+public class RemoveControllerCommandHandler(IServiceRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveControllerCommand>
 {
-    public async Task Handle(RemoveControllerCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RemoveControllerCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -18,5 +18,7 @@ public class RemoveControllerCommandHandler(IServiceRepository repository, IUser
         await cacheManager.RemoveAsync(service.Id.ToString());
 
         await pubsub.PublishAsync(service.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

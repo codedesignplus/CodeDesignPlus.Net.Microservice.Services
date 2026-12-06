@@ -3,7 +3,7 @@ namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Commands.
 /// <summary>
 /// Lo que un microservicio envia al arrancar: su identidad y todos sus controllers con sus acciones.
 /// </summary>
-public record RegisterServiceCommand(Guid Id, string Name, string Description, List<ControllerDto> Controllers) : IRequest;
+public record RegisterServiceCommand(Guid Id, string Name, string Description, List<ControllerDto> Controllers) : ICommand;
 
 public class Validator : AbstractValidator<RegisterServiceCommand>
 {

@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Queries.GetServiceById;
 
-public class GetServiceByIdQueryHandler(IServiceRepository repository, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetServiceByIdQuery, ServiceDto>
+public class GetServiceByIdQueryHandler(IServiceRepository repository, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetServiceByIdQuery, ServiceDto>
 {
-    public async Task<ServiceDto> Handle(GetServiceByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<ServiceDto> Handle(GetServiceByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

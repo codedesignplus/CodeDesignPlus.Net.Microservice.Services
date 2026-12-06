@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Commands.AddAction;
 
-public class AddActionCommandHandler(IServiceRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<AddActionCommand>
+public class AddActionCommandHandler(IServiceRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<AddActionCommand>
 {
-    public async Task Handle(AddActionCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(AddActionCommand request, CancellationToken cancellationToken)
     {        
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -18,5 +18,7 @@ public class AddActionCommandHandler(IServiceRepository repository, IUserContext
         await cacheManager.RemoveAsync(service.Id.ToString());
 
         await pubsub.PublishAsync(service.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

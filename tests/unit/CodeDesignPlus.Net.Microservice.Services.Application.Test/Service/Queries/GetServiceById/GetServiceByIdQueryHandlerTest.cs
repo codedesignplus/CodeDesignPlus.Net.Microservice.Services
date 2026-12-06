@@ -25,7 +25,7 @@ public class GetServiceByIdQueryHandlerTest
         GetServiceByIdQuery request = null!;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
@@ -63,7 +63,7 @@ public class GetServiceByIdQueryHandlerTest
         repositoryMock.Setup(x => x.FindAsync<ServiceAggregate>(request.Id, It.IsAny<CancellationToken>())).ReturnsAsync((ServiceAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.ServiceNotFound.GetCode(), exception.Code);
         Assert.Equal(Errors.ServiceNotFound.GetMessage(), exception.Message);

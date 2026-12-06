@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Queries.GetServiceByName;
 
-public record GetServiceByNameQuery(string Name) : IRequest<ServiceDto>;
+public record GetServiceByNameQuery(string Name) : IQuery<ServiceDto>;
 
 public class Validator : AbstractValidator<GetServiceByNameQuery>
 {

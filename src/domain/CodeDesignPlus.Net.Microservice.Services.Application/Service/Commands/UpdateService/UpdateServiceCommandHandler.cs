@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Commands.UpdateService;
 
-public class UpdateServiceCommandHandler(IServiceRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<UpdateServiceCommand>
+public class UpdateServiceCommandHandler(IServiceRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateServiceCommand>
 {
-    public async Task Handle(UpdateServiceCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateServiceCommand request, CancellationToken cancellationToken)
     {        
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -18,5 +18,7 @@ public class UpdateServiceCommandHandler(IServiceRepository repository, IUserCon
         await cacheManager.RemoveAsync(service.Id.ToString());
 
         await pubsub.PublishAsync(service.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

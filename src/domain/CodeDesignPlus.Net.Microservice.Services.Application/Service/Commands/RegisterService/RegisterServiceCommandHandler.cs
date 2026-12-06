@@ -11,9 +11,9 @@ namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Commands.
 /// vez. Si el servicio ya existe y cambio su nombre o su descripcion (<c>Core:Description</c>), se actualizan: antes
 /// el catalogo conservaba para siempre la del primer registro (pendings/016).
 /// </remarks>
-public class RegisterServiceCommandHandler(IServiceRepository repository, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<RegisterServiceCommand>
+public class RegisterServiceCommandHandler(IServiceRepository repository, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RegisterServiceCommand>
 {
-    public async Task Handle(RegisterServiceCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RegisterServiceCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -53,6 +53,8 @@ public class RegisterServiceCommandHandler(IServiceRepository repository, IPubSu
         await cacheManager.RemoveAsync(request.Id.ToString());
 
         await pubsub.PublishAsync(service.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 
     /// <summary>Agrega los controllers y acciones que falten. El agregado ignora los que ya existen por nombre.</summary>
