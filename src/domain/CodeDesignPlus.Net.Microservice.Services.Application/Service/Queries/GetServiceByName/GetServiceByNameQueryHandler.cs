@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Services.Application.Service.Queries.GetServiceByName;
 
-public class GetServiceByNameQueryHandler(IServiceRepository repository, IMapper mapper) : IRequestHandler<GetServiceByNameQuery, ServiceDto>
+public class GetServiceByNameQueryHandler(IServiceRepository repository, IMapper mapper) : IQueryHandler<GetServiceByNameQuery, ServiceDto>
 {
-    public async Task<ServiceDto> Handle(GetServiceByNameQuery request, CancellationToken cancellationToken)
+    public async ValueTask<ServiceDto> Handle(GetServiceByNameQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

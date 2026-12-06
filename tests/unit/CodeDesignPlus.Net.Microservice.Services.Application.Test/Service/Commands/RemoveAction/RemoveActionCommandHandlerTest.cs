@@ -29,7 +29,7 @@ public class RemoveActionCommandHandlerTest
         var cancellationToken = CancellationToken.None;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, cancellationToken));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, cancellationToken));
 
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
@@ -48,7 +48,7 @@ public class RemoveActionCommandHandlerTest
             .ReturnsAsync((ServiceAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, cancellationToken));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, cancellationToken));
 
         Assert.Equal(Errors.ServiceNotFound.GetCode(), exception.Code);
         Assert.Equal(Errors.ServiceNotFound.GetMessage(), exception.Message);

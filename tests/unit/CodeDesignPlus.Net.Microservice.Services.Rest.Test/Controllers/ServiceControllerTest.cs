@@ -80,7 +80,7 @@ public class ServiceControllerTest
         var cancellationToken = new CancellationToken();
         var command = new CreateServiceCommand(Guid.NewGuid(), "Test Service", "Test Description");
         mapperMock.Setup(m => m.Map<CreateServiceCommand>(data)).Returns(command);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.CreateService(data, cancellationToken);
@@ -100,7 +100,7 @@ public class ServiceControllerTest
         var cancellationToken = new CancellationToken();
         var command = new AddControllerCommand(id, Guid.NewGuid(), "TestController", "Test Description");
         mapperMock.Setup(m => m.Map<AddControllerCommand>(data)).Returns(command);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.AddController(id, data, cancellationToken);
@@ -121,7 +121,7 @@ public class ServiceControllerTest
         var cancellationToken = new CancellationToken();
         var command = new AddActionCommand(id, idController, Guid.NewGuid(), "TestAction", "Test Description", Domain.Enums.HttpMethod.GET);
         mapperMock.Setup(m => m.Map<AddActionCommand>(data)).Returns(command);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.AddAction(id, idController, data, cancellationToken);
@@ -141,7 +141,7 @@ public class ServiceControllerTest
         var cancellationToken = new CancellationToken();
         var command = new UpdateServiceCommand(id, "Test Service", "Test Description", false);
         mapperMock.Setup(m => m.Map<UpdateServiceCommand>(data)).Returns(command);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.UpdateService(id, data, cancellationToken);
@@ -162,7 +162,7 @@ public class ServiceControllerTest
         var cancellationToken = new CancellationToken();
         var command = new UpdateControllerCommand(id, idController, "TestController", "Test Description");
         mapperMock.Setup(m => m.Map<UpdateControllerCommand>(data)).Returns(command);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.UpdateController(id, idController, data, cancellationToken);
@@ -184,7 +184,7 @@ public class ServiceControllerTest
         var cancellationToken = new CancellationToken();
         var command = new UpdateActionCommand(id, idController, idAction, "TestAction", "Test Description", Domain.Enums.HttpMethod.GET);
         mapperMock.Setup(m => m.Map<UpdateActionCommand>(data)).Returns(command);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.UpdateAction(id, idController, idAction, data, cancellationToken);
@@ -202,7 +202,7 @@ public class ServiceControllerTest
         var id = Guid.NewGuid();
         var cancellationToken = new CancellationToken();
         var command = new DeleteServiceCommand(id);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.DeleteService(id, cancellationToken);
@@ -221,7 +221,7 @@ public class ServiceControllerTest
         var idController = Guid.NewGuid();
         var cancellationToken = new CancellationToken();
         var command = new RemoveControllerCommand(id, idController);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.RemoveController(id, idController, cancellationToken);
@@ -241,7 +241,7 @@ public class ServiceControllerTest
         var idAction = Guid.NewGuid();
         var cancellationToken = new CancellationToken();
         var command = new RemoveActionCommand(id, idController, idAction);
-        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(Task.CompletedTask);
+        mediatorMock.Setup(m => m.Send(command, cancellationToken)).Returns(new ValueTask<Unit>(Unit.Value));
 
         // Act
         var result = await controller.RemoveAction(id, idController, idAction, cancellationToken);

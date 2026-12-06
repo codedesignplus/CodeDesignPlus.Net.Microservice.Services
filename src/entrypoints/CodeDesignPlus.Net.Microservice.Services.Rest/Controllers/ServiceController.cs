@@ -4,7 +4,8 @@ using CodeDesignPlus.Net.Microservice.Services.Application.Service.DataTransferO
 namespace CodeDesignPlus.Net.Microservice.Services.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing the Services.
+/// Services: the catalog of the microservices of the platform, with their controllers and actions. Each microservice
+/// registers its endpoints here when it starts, and modules and roles take the endpoints they grant from this catalog.
 /// </summary>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
@@ -13,11 +14,15 @@ namespace CodeDesignPlus.Net.Microservice.Services.Rest.Controllers;
 public class ServiceController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
-    /// Get all Services.
+    /// Lists the microservices
     /// </summary>
-    /// <param name="criteria">Criteria for filtering and sorting the Services.</param>
+    /// <remarks>
+    /// Filter, sort and page with the query parameters. For example, the active microservices by name:
+    /// <c>filters=isActive=true&amp;orderBy=name</c>.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection of Services.</returns>
+    /// <returns>A page of microservices.</returns>
     [HttpGet]
     [ProducesResponseType<Pagination<ServiceDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetServices([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
@@ -28,11 +33,14 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Get a Service by its ID.
+    /// Gets a microservice
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
+    /// <remarks>
+    /// The microservice comes with its controllers and their actions.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The Service.</returns>
+    /// <returns>The microservice.</returns>
     [HttpGet("{id}")]
     [ProducesResponseType<ServiceDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetServiceById(Guid id, CancellationToken cancellationToken)
@@ -43,12 +51,17 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Create a new Service.
+    /// Creates a microservice
     /// </summary>
-    /// <param name="data">Data for creating the Service.</param>
+    /// <remarks>
+    /// The client generates the identifier, so the request can be sent again safely after a network failure: a
+    /// second request with the same identifier changes nothing.
+    /// </remarks>
+    /// <param name="data">The microservice.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The microservice was created.</returns>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateService([FromBody] CreateServiceDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateServiceCommand>(data), cancellationToken);
@@ -57,13 +70,17 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Add a new Controller to an existing Service.
+    /// Adds a controller to a microservice
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="data">Data for creating the Controller.</param>
+    /// <remarks>
+    /// If the microservice already has a controller with the same name, it is kept as it is.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="data">The controller.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The controller was added.</returns>
     [HttpPost("{id}/controller")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddController(Guid id, [FromBody] AddControllerDto data, CancellationToken cancellationToken)
     {
         data.IdService = id;
@@ -74,14 +91,18 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Update an existing Controller.
+    /// Adds an action to a controller
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="idController">The unique identifier of the Controller.</param>
-    /// <param name="data">Data for updating the Controller.</param>
+    /// <remarks>
+    /// If the controller already has an action with the same name, it is kept as it is.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="idController">The identifier of the controller.</param>
+    /// <param name="data">The action.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The action was added.</returns>
     [HttpPost("{id}/controller/{idController}/action")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddAction(Guid id, Guid idController, [FromBody] AddActionDto data, CancellationToken cancellationToken)
     {
         data.IdService = id;
@@ -93,13 +114,17 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Update an existing Service.
+    /// Updates a microservice
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="data">Data for updating the Service.</param>
+    /// <remarks>
+    /// Changes the name, the description and whether the microservice is active. Its controllers stay as they are.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="data">The new data of the microservice.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The microservice was updated.</returns>
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateService(Guid id, [FromBody] UpdateServiceDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -110,14 +135,18 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Update an existing Controller.
+    /// Updates a controller
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="idController">The unique identifier of the Controller.</param>
-    /// <param name="data">Data for updating the Controller.</param>
+    /// <remarks>
+    /// Changes the name and the description of the controller. Its actions stay as they are.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="idController">The identifier of the controller.</param>
+    /// <param name="data">The new data of the controller.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The controller was updated.</returns>
     [HttpPut("{id}/controller/{idController}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateController(Guid id, Guid idController, [FromBody] UpdateControllerDto data, CancellationToken cancellationToken)
     {
         data.IdService = id;
@@ -129,15 +158,19 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Update an existing Action.
+    /// Updates an action
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="idController">The unique identifier of the Controller.</param>
-    /// <param name="idAction">The unique identifier of the Action.</param>
-    /// <param name="data">Data for updating the Action.</param>
+    /// <remarks>
+    /// Changes the name, the description and the HTTP method of the action.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="idController">The identifier of the controller.</param>
+    /// <param name="idAction">The identifier of the action.</param>
+    /// <param name="data">The new data of the action.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The action was updated.</returns>
     [HttpPut("{id}/controller/{idController}/action/{idAction}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateAction(Guid id, Guid idController, Guid idAction, [FromBody] UpdateActionDto data, CancellationToken cancellationToken)
     {
         data.IdService = id;
@@ -150,12 +183,13 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Delete an existing Service.
+    /// Deletes a microservice
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
+    /// <param name="id">The identifier of the microservice.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The microservice was deleted.</returns>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteService(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteServiceCommand(id), cancellationToken);
@@ -164,13 +198,17 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Delete an existing Controller.
+    /// Removes a controller from a microservice
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="idController">The unique identifier of the Controller.</param>
+    /// <remarks>
+    /// The actions of the controller are removed with it.
+    /// </remarks>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="idController">The identifier of the controller.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The controller was removed.</returns>
     [HttpDelete("{id}/controller/{idController}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveController(Guid id, Guid idController, CancellationToken cancellationToken)
     {
         await mediator.Send(new RemoveControllerCommand(id, idController), cancellationToken);
@@ -179,14 +217,15 @@ public class ServiceController(IMediator mediator, IMapper mapper) : ControllerB
     }
 
     /// <summary>
-    /// Delete an existing Action.
+    /// Removes an action from a controller
     /// </summary>
-    /// <param name="id">The unique identifier of the Service.</param>
-    /// <param name="idController">The unique identifier of the Controller.</param>
-    /// <param name="idAction">The unique identifier of the Action.</param>
+    /// <param name="id">The identifier of the microservice.</param>
+    /// <param name="idController">The identifier of the controller.</param>
+    /// <param name="idAction">The identifier of the action.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The action was removed.</returns>
     [HttpDelete("{id}/controller/{idController}/action/{idAction}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveAction(Guid id, Guid idController, Guid idAction, CancellationToken cancellationToken)
     {
         await mediator.Send(new RemoveActionCommand(id, idController, idAction), cancellationToken);

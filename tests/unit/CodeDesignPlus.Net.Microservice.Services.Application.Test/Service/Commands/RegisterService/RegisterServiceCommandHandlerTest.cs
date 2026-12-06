@@ -100,6 +100,6 @@ public class RegisterServiceCommandHandlerTest
         var id = Guid.NewGuid();
         repository.Setup(x => x.CreateAsync(It.IsAny<ServiceAggregate>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("mongo caido"));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(Command(id), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await handler.Handle(Command(id), CancellationToken.None));
     }
 }
