@@ -23,7 +23,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CodeDesignPlus.Net.xUnit.Microservice" Version="10.0.0-beta.238" />
+    <PackageReference Include="CodeDesignPlus.Net.xUnit.Microservice" Version="10.0.0-beta.253" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\domain\CodeDesignPlus.Net.Microservice.Services.Infrastructure\CodeDesignPlus.Net.Microservice.Services.Infrastructure.csproj" />
